@@ -1,29 +1,55 @@
 {
-  "name": "chrishernandez.io",
+  "name": "returning-field",
   "private": true,
+  "type": "module",
   "engines": {
-    "node": ">=22.0.0"
+    "node": "26.x"
   },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "lint": "eslint . --ext .js,.ts,.tsx",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "playwright test",
+    "test:e2e": "playwright test",
+    "screenshots": "playwright test --config playwright.capture.config.ts",
+    "icons": "node scripts/make-icons.mjs",
+    "check": "npm run typecheck && npm run lint && npm run test:unit && npm run build && npm run test:export",
+    "test:unit": "node --experimental-test-coverage --test-coverage-include=\"lib/**\" --test tests/unit/*.test.*",
+    "test:export": "node --test tests/export.test.mjs",
+    "preview": "node scripts/serve-export.mjs",
     "test:ui": "playwright test --ui"
   },
   "dependencies": {
-    "next": "16.2.6",
-    "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "hast-util-raw": "9.2.2",
+    "hast-util-to-jsx-runtime": "2.3.7",
+    "highlight.js": "11.13.0",
+    "mdast-util-to-hast": "13.2.2",
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remark-gfm": "4.0.1",
+    "remark-mdx": "3.1.1",
+    "remark-parse": "11.0.0",
+    "server-only": "0.0.1",
+    "sharp": "0.35.6",
+    "unified": "11.0.5",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
-    "@playwright/test": "1.60.0",
-    "@types/node": "^24.10.1",
-    "@types/react": "^19.2.15",
-    "@types/react-dom": "^19.2.3",
-    "eslint": "^9.39.1",
-    "eslint-config-next": "16.2.6",
-    "typescript": "^5.9.3"
+    "@playwright/test": "1.66.0",
+    "@site/tsc": "npm:typescript@7.0.2",
+    "@types/hast": "3.0.5",
+    "@types/mdast": "4.0.4",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.2",
+    "parse5": "8.1.1",
+    "typescript": "npm:@typescript/typescript6@6.0.2"
+  },
+  "allowScripts": {
+    "unrs-resolver": false
   }
 }

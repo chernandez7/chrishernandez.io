@@ -1,0 +1,39 @@
+name: Check static edition
+# Playwright and documentation screenshots run locally, not in CI.
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Verify the native compiler and peer dependencies
+        run: |
+          test "$(npm exec -- tsc --version)" = "Version $(node -p "require('./node_modules/@site/tsc/package.json').version")"
+          npm ls --all > /dev/null
+      - name: Check and summarize library coverage
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run check | tee "$RUNNER_TEMP/check.log"
+          awk -F '|' '/all files[[:space:]]*\|/ {
+            print "### Unit-test coverage\n\n| Lines | Branches | Functions |\n|---:|---:|---:|";
+            print "|" $2 "%|" $3 "%|" $4 "%|";
+          }' "$RUNNER_TEMP/check.log" >> "$GITHUB_STEP_SUMMARY"

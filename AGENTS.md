@@ -1,133 +1,26 @@
-# AGENTS.md — chrishernandez.io
+# Working on the returning field
 
-This file is for AI agents working on this codebase. Read it before making changes.
+This is Christopher Hernandez’s personal site, built with Next.js App Router, strict TypeScript and a static export. It is not a lodge publication. Use the [visual guide](VIBE.md): brass on dark ground, precise diagrams, serif prose and monospace annotations. Keep the engineering specific and the fraternal thread understated. Motion belongs to the artwork; navigation and scrolling stay predictable.
 
----
+## Maintenance
 
-## Project Identity
+- On every change, use [maintain-site-docs](.github/skills/maintain-site-docs/SKILL.md) to review this guide and the [README](README.md). Change whichever would otherwise mislead the next contributor; neither needs a token edit.
+- Use Node 26 (`fnm use 26`, or `fnm exec --using=26 npm …`) and npm. Run `npm run typecheck` after edits. Before a PR, `npm ci` and `npm run check` must work in a clean checkout. `@site/tsc` supplies the stable TypeScript 7 `tsc` binary; Next and ESLint import the TypeScript 6 compatibility API. Do not name the CLI alias `@typescript/native`: the parser reserves that optional peer for the newer native API.
+- For a visitor-facing change, use [verify-site-interactions](.github/skills/verify-site-interactions/SKILL.md). Run `npm run test:e2e` **locally against a fresh build** on Chromium and mobile WebKit. CI runs unit and export checks, never Playwright, screenshots or deployments.
+- Use `npm run screenshots` after changing a documented view; inspect the images before committing. No live accounts, private source material or machine-specific assets in these captures.
 
-Personal site for **Christopher Hernandez** — Senior Software Engineer II at Tempus AI.
-Domain: `skate.dev` (metadataBase). Deployed as a **Next.js static export**.
+## Architecture
 
-The site is intentionally esoteric, dark, and animated. It should feel like it's almost
-breaking — psychedelic but controlled, sacred geometry meets terminal readout, occult
-masonry meets software engineering. Do not sanitize or normalize the aesthetic.
+- [App routes](app/) contain separate HTML documents for Home, About, Work, Writing, Lodge, Contact, and each approved article. The header, footer and skip link are in the [root layout](app/layout.tsx). Use real links; the homepage fragment helper is for old bookmarks only.
+- [Site metadata](lib/site.ts) owns the canonical origin and shared page descriptions. The [sitemap](app/sitemap.ts), [feed](app/feed.xml/route.ts), [social images](app/share/%5Bcard%5D/route.ts) and article pages use the same public catalog. A missing article must return 404, never the homepage.
+- [Global CSS](styles/globals.css) uses system fonts; no remote font download is needed at build or on first paint. Home is a full-height field. Lodge fits a normal desktop viewport but flows vertically on mobile. Do not achieve this by clipping text.
+- [FieldHome](components/FieldHome.tsx) starts with a responsive still. [Plate](components/Plate.tsx) renders a labeled SVG before motion loads. Offscreen plates should be idle. Preserve keyboard pause, reduced motion and a useful no-JavaScript page. Never include a private/WIP illustration in the public art modules.
+- Photos open as ordinary image links without JavaScript. Wrap related `.photo-open` links in `.role-media` or `[data-photo-gallery]` for the shared [lightbox](components/Lightbox.tsx). Check both arrows, Escape and focus return.
 
----
+## Writing for the site
 
-## Tech Stack
+Use [edit-site-writing](.github/skills/edit-site-writing/SKILL.md). **Every edit** needs a reading-time rebuild and a review of the final tags on both article and index. No need to change a tag or estimate that's still accurate.
 
-| Thing           | Detail                                                                     |
-| --------------- | -------------------------------------------------------------------------- |
-| Framework       | Next.js (app router, static export)                                        |
-| Language        | TypeScript strict mode                                                     |
-| Node            | 22 via `fnm` (`.node-version` file)                                        |
-| Package manager | npm                                                                        |
-| Fonts           | Cormorant Garamond (serif) + IBM Plex Mono — loaded via `next/font/google` |
-| CSS             | Single flat file: `styles/globals.css` — no CSS modules                    |
-| Analytics       | Cloudflare Web Analytics (token in `app/layout.tsx`)                       |
-
----
-
-## Key Commands
-
-```bash
-# Always activate fnm first
-eval "$(fnm env --shell zsh)" && fnm use 22
-
-# Dev server
-npm run dev
-
-# Typecheck (run after any change)
-npm run typecheck    # tsc --noEmit
-
-# Build
-npm run build
-```
-
-**Always run `npm run typecheck` after edits. Never skip it.**
-
----
-
-## File Map
-
-```
-app/
-  layout.tsx      — root layout, fonts, metadata, JSON-LD, analytics script
-  sitemap.ts      — build-time sitemap.xml (static export)
-  robots.ts       — build-time robots.txt (static export)
-  page.tsx        — the entire site (only route), section stack + glitch/fault runtime
-
-components/
-  Sigil.tsx       — animated SVG sacred geometry sigil + floating glyph primitives
-  home/
-    HeroPanel.tsx
-    WorkHistoryPanel.tsx
-    EsotericBioPanel.tsx
-    SectionGlyphFields.tsx
-
-lib/
-  home-content.ts — section copy, quotes, equations, timeline data, skill pills
-  links.ts        — social link data (SocialLink type)
-  structured-data.ts — site URL/title/OG image constants + schema.org JSON-LD graph
-
-styles/
-  globals.css     — ALL styles (large, flat), no modules
-
-tests/
-  site.spec.ts    — Playwright smoke/layout/accessibility checks
-```
-
-### No other routes exist. The whole site is `app/page.tsx`.
-
----
-
-## Architecture Notes
-
-- **Page structure**: `app/page.tsx` hosts a multi-section `div.page-stack` with `hero`, `history`, `esoteric` sections.
-- **Section behavior**: Desktop uses guided section navigation; mobile allows continuous vertical scroll.
-- **Hero layout**: 2-column grid (hero + sigil-panel) when hero is active.
-- **Sigil**: The `<Sigil />` component is SVG-only, no JS animation — all motion is pure CSS keyframes.
-- **Sigil panel composition**: There are now two SVGs in `.sigil-panel` (`<PhilosopherStoneGlyph />` overlay + `<Sigil />`).
-- **Glitch effects**: Page-wide overlays (`page__grain`, `page__scanlines`, `page__glitch`, `page__sweep`) are fixed divs. The `.page` itself has a subtle `worldShift` skew animation.
-- **Fault mode**: A periodic runtime interruption overlays a system-fault screen and temporarily scrambles text nodes.
-- **Corner sanctuary**: Fixed bottom-right `div.corner-sanctuary` (20rem × 20rem hover zone). Contains a seraphim SVG that appears on hover + the masonic square-and-compass `<a>` mark.
-
----
-
-## CSS Conventions
-
-- All variables in `:root` at top of `globals.css`
-- **Color family**: dark occult — near-black `#060309`, deep blood crimsons, ritual purples, gold/amber. **No blues.**
-- `--serif` / `--mono` are CSS custom properties pointing to font variables
-- Animations use `steps(1)` for glitch snaps, `ease-in-out` for organic motion
-- Prefer subtle symbolic numerics in copy/text over performance-costly timing gimmicks
-- `prefers-reduced-motion` block disables all glitch/animation at bottom of CSS file
-
----
-
-## Design Constraints — Read Before Changing Anything Visual
-
-See `VIBE.md` for the full aesthetic guide. Short version:
-
-1. **Dark, occult, masonic** — not cyberpunk, not neon, not corporate dark mode
-2. **Gold/amber as the primary accent** — crimson and ritual violet as secondary
-3. **Controlled chaos** — things should feel like they're almost breaking but never do
-4. **The sigil is the center** — it should be dominant, unboxed, overwhelming
-5. **Typography is serif (Cormorant) for display, mono (IBM Plex) for data/labels**
-6. Do not add new colors without removing something first
-7. Do not add card/panel UI — the terminal-row link style is intentional
-
----
-
-## Gotchas
-
-- `transform-box: fill-box; transform-origin: center` must be set on SVG elements that rotate — otherwise rotation origin is wrong
-- The flower-of-life and rays use inline `style={{ animationDelay }}` for stagger — don't remove these
-- The floating glyph fields intentionally use occasional fill/glitch pulses from palette colors; keep subtle
-- Philosopher stone geometry is strict: keep the canonical upright shape and prevent square bleed outside triangle while moving
-- `worldShift` on `.page` uses `skewX`/`skewY` — this is intentional and subtle. It is the "psychedelic" feel
-- The `corner-sanctuary` hover zone is larger than the visible mark — this is intentional so users discover the seraphim effect when approaching the corner
-- MILodges is accessible via the corner mark SVG link only, not the link grid
-- `link-card:focus-visible` and `sigil-panel:focus-visible` share an outline rule — keep them together
-- Pre-push hook runs Playwright; keep `tests/site.spec.ts` aligned with DOM reality (especially mobile sigil SVG count and section locators)
+- Put **approved public material only** in [content/writing](content/writing/). A file is published only if it is in the [edition manifest](lib/writing/edition.ts) and its frontmatter says `status: published`. Never commit an unpublished draft, an original private screenshot, or a WIP shelf, even if no route points to it.
+- The [writing renderer](lib/writing/) parses YAML and Markdown locally. MDX is deliberately static: a block `Plate` with literal `kind`, `label` and `description`, and a Markdown caption. No evaluated expressions or imported components. Keep the slug permanent; `date` is first publication, optional `updated` is a revision. The four newest pieces (including the lead) precede the archive.
+- Claims, sources and calculations: [verify-article-sources](.github/skills/verify-article-sources/SKILL.md). Art and covers: [illustrate-site-writing](.github/skills/illustrate-site-writing/SKILL.md). Private materials: [redact-for-publication](.github/skills/redact-for-publication/SKILL.md) **before** sharing or staging.

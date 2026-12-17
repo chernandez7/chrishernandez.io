@@ -1,7 +1,9 @@
 [build]
   command   = "npm ci && npm run build"
   publish   = "out"
+  # Review branches locally and in CI. Only master can publish a Git-triggered build.
+  ignore    = "test \"$BRANCH\" != master"
 
 [build.environment]
-  NODE_VERSION              = "22"
+  NODE_VERSION              = "26"
   NETLIFY_NEXT_PLUGIN_SKIP  = "true"
