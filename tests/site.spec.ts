@@ -89,54 +89,56 @@ test("certifications disclose on demand; carousel returns focus to the selected 
   await expect(photos.nth(1)).toBeFocused();
 });
 
-test("direct pages render without script or horizontal overflow; missing pages return 404", async ({
-  browser,
-  baseURL,
-}, testInfo) => {
-  const context = await browser.newContext({
+test.describe("without JavaScript", () => {
+  test.use({
     javaScriptEnabled: false,
-    baseURL,
-    viewport: testInfo.project.use.viewport,
-    reducedMotion: "reduce",
+    contextOptions: { reducedMotion: "reduce" },
   });
-  const page = await context.newPage();
-  for (const path of [
-    "/",
-    "/about/",
-    "/work/",
-    "/writing/",
-    "/writing/hermes/",
-    "/lodge/",
-    "/contact/",
-  ]) {
-    expect((await page.goto(path))?.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth + 1,
-      ),
-      path,
-    ).toBe(true);
-    if (path === "/lodge/" && testInfo.project.name === "desktop")
+  test("direct pages render without horizontal overflow; missing pages return 404", async ({
+    page,
+  }, testInfo) => {
+    for (const path of [
+      "/",
+      "/about/",
+      "/work/",
+      "/writing/",
+      "/writing/hermes/",
+      "/lodge/",
+      "/contact/",
+    ]) {
+      expect((await page.goto(path))?.status()).toBe(200);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       expect(
         await page.evaluate(
-          () => document.documentElement.scrollHeight <= innerHeight + 1,
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
         ),
+        path,
       ).toBe(true);
-    if (path === "/work/") {
-      await page.getByText("Certifications", { exact: true }).click();
+      if (path === "/lodge/" && testInfo.project.name === "desktop")
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollHeight <= innerHeight + 1,
+          ),
+        ).toBe(true);
+      if (path === "/work/") {
+        const summary = page
+          .locator("summary")
+          .filter({ hasText: /^Certifications$/ });
+        await summary.scrollIntoViewIfNeeded();
+        if (testInfo.project.use.hasTouch) await summary.tap();
+        else await summary.click();
+        await expect(
+          page.getByRole("link", { name: /Cloud Practitioner/ }),
+        ).toBeVisible();
+      }
+    }
+    for (const path of ["/writing/not-published/", "/wip/"]) {
+      expect((await page.goto(path))?.status()).toBe(404);
       await expect(
-        page.getByRole("link", { name: /Cloud Practitioner/ }),
+        page.getByRole("heading", { name: "Page not found." }),
       ).toBeVisible();
     }
-  }
-  for (const path of ["/writing/not-published/", "/wip/"]) {
-    expect((await page.goto(path))?.status()).toBe(404);
-    await expect(
-      page.getByRole("heading", { name: "Page not found." }),
-    ).toBeVisible();
-  }
-  await context.close();
+  });
 });
 
 test("legacy links resolve to the permanent route; internal navigation is keyboard reachable", async ({
