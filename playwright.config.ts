@@ -2,15 +2,13 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
+  testMatch: "site.spec.ts",
   fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: 0,
   workers: 2,
+  retries: 0,
+  forbidOnly: true,
   reporter: "list",
-  use: {
-    baseURL: "http://localhost:3000",
-    trace: "off",
-  },
+  use: { baseURL: "http://127.0.0.1:43971", trace: "retain-on-failure" },
   projects: [
     {
       name: "desktop",
@@ -19,17 +17,12 @@ export default defineConfig({
         viewport: { width: 1280, height: 800 },
       },
     },
-    {
-      name: "mobile",
-      use: {
-        ...devices["iPhone 13"],
-      },
-    },
+    { name: "mobile", use: { ...devices["iPhone 13"] } },
   ],
   webServer: {
-    command: "npm run dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: true,
-    timeout: 30000,
+    command: "node scripts/serve-export.mjs 43971",
+    port: 43971,
+    reuseExistingServer: false,
+    timeout: 15000,
   },
 });

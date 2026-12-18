@@ -1,40 +1,73 @@
-[![Netlify Status](https://api.netlify.com/api/v1/badges/043e16bd-e73b-459c-9b4a-5df9d8b41f0e/deploy-status)](https://app.netlify.com/projects/chrishernandez/deploys)
+# The returning field
 
-This is a [Next.js](https://nextjs.org/) static site rebuilt with the App Router.
+![The returning field: a brass Flower of Life in the home-page instrument](docs/screenshots/home.jpg)
 
-## Getting Started
+[![Static edition checks](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
-Use [fnm](https://github.com/Schniz/fnm) with Node 22 or newer:
+Christopher Hernandez’s personal site: software engineering, writing, local history and lodge work. Each page is an independent static document. Hover or keyboard-focus the navigation: Work measures its label, Writing overprints it, and Contact sends a pair of echoes. A narrow tracking line occasionally crosses the page. Moving drawings can slip independently; reduced motion keeps the original lettering and still artwork.
 
-```bash
-fnm install 22
-fnm use 22
-```
+## Inside the edition
 
-First, run the development server:
+| Route | What you’ll find |
+| --- | --- |
+| `/` | The returning field and the latest published piece |
+| `/about/`, `/work/` | Biography, engineering history, education and the Own It contact sheet |
+| `/writing/`, `/writing/<slug>/` | Searchable articles and talks, permanent article URLs, reading times, topic tags, footnotes and outlines |
+| `/lodge/`, `/contact/` | Current projects MILodges.com and GHMasons.com, shareable [Masonic presentations](https://skate.dev/lodge/#masonic-presentations), and contact information |
+| `/sitemap.xml`, `/robots.txt`, `/feed.xml` | Public URL inventory, crawl instructions and the article feed linked from “Subscribe via RSS” on Writing |
 
-```bash
-npm install
+## Run locally
+
+Use Node 26 and npm. With [fnm](https://github.com/Schniz/fnm):
+
+```sh
+fnm install 26
+fnm use 26
+npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Development runs on <http://localhost:3000>. To see what a static host actually serves, run `npm run build` and `npm run preview`, then open <http://127.0.0.1:43971>. There’s no database, CMS account, Pandoc installation or runtime server.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Screenshots
 
-Build output is configured for static export in `next.config.js`.
+| Work | Lodge | Home on a phone |
+| --- | --- | --- |
+| [![Work](docs/screenshots/work.jpg)](docs/screenshots/work.jpg) | [![Lodge](docs/screenshots/lodge.jpg)](docs/screenshots/lodge.jpg) | [![Mobile home](docs/screenshots/home-mobile.jpg)](docs/screenshots/home-mobile.jpg) |
 
-## Learn More
+`npm run screenshots` captures the public export with Chromium, system fonts, a fixed viewport and still artwork. Run it after a build, with the Playwright browsers installed. Only these four documentation images go into Git; the export and test traces do not.
 
-To learn more about Next.js, take a look at the following resources:
+## Publishing
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Write the approved manuscript in [content/writing](content/writing/). Supply a title, description, category, first publication date (`YYYY-MM-DD`), tags, and `status: published`; add `updated` only for an actual revision.
+2. Register its stable slug in the [edition manifest](lib/writing/edition.ts). Markdown is the default. For static MDX, register `format: "mdx"`; the supported component is a block `Plate` with literal `kind`, `description` and `label` attributes and a caption. Imports, exports, expressions and arbitrary components are rejected.
+3. Use only cleared local media. Keep private notes, WIP and unredacted source files **outside this public repository**. Hiding a link or excluding a file from the sitemap is not a publication boundary.
+4. Build and verify the article **and** the index: tags, computed reading time (225 prose words/minute), footnotes, cover, gallery and back links. The homepage, RSS, sitemap, metadata, JSON-LD and PNG share cards come from the same public catalog.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+See the [contributor guide](AGENTS.md#writing-for-the-site) for the writing, source verification, illustration and redaction workflows.
 
-## Deploy on Vercel
+## Checks and delivery
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```sh
+npm run check                         # route types, TypeScript, lint, unit coverage, build, export checks
+npx playwright install chromium webkit # once per installed Playwright version
+npm run test:e2e                      # local Chromium + mobile WebKit against out/
+npm run screenshots                   # separate, deterministic documentation capture
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+The browser suites start private loopback servers and refuse to reuse a running server. Stop `npm run preview` before running E2E. Pull requests against `master` run the [read-only CI workflow](.github/workflows/ci.yml); Playwright is intentionally local-only. CI does not deploy or release anything.
+
+To opt into the [pre-push browser check](.githooks/pre-push), run `git config --local core.hooksPath .githooks` in your own checkout. Build first: the hook tests the exported files, not a development server.
+
+[Netlify](netlify.toml) publishes `out/` from the production branch. The redesign review branch skips ordinary Git-triggered Netlify builds. Merging and domain cutover are separate operator decisions. There is no catch-all SPA rewrite: unknown paths must retain HTTP 404. The default canonical origin is `https://skate.dev`. Set `SITE_ORIGIN` at build time only when changing the primary HTTPS origin. Set `NEXT_PUBLIC_CF_BEACON_TOKEN` in the production build environment to opt into Cloudflare Web Analytics; local builds need neither value.
+
+## Source map
+
+- [app/](app/) — layouts, page routes, feed, robots, sitemap, generated share images
+- [components/](components/) — field, plates, publication UI, navigation, photo viewer
+- [lib/](lib/) — publication manifest and renderer, metadata, art scores
+- [public/](public/) — approved media, favicon, lazily loaded artwork
+- [styles/](styles/) — typography, print treatments, layouts and motion
+- [tests/](tests/) — unit tests, export contract and local browser checks
+
+The [brand system](BRAND_SYSTEM_GUIDE.md) documents the icon and share assets. After changing the [mark](public/favicon.svg), run `npm run icons` to refresh the multi-size favicon, Apple touch and maskable app icons. Each page’s Open Graph and Twitter card is generated by `npm run build`.

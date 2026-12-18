@@ -1,15 +1,23 @@
 import type { MetadataRoute } from "next";
-
-import { ogImage, siteUrl } from "../lib/structured-data";
+import {
+  articlePage,
+  origin,
+  sectionPage,
+  sections,
+  type Section,
+} from "../lib/site";
+import { getPublishedArticles } from "../lib/writing";
 
 export const dynamic = "force-static";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: `${siteUrl}/`,
-      lastModified: new Date(),
-      images: [`${siteUrl}${ogImage.url}`],
-    },
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const pages = [
+    ...(Object.keys(sections) as Section[]).map(sectionPage),
+    ...(await getPublishedArticles()).map(articlePage),
   ];
+  return pages.map((page) => ({
+    url: origin + page.path,
+    lastModified: page.article?.updated ?? page.article?.date,
+    images: [`${origin}/share/${page.card}.png`],
+  }));
 }

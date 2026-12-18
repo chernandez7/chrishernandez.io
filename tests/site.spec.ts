@@ -1,262 +1,227 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-// ─── Shared ──────────────────────────────────────────────────────────────────
-
-test.describe("page basics", () => {
-  test("returns 200 and correct title", async ({ page }) => {
-    const response = await page.goto("/");
-    expect(response?.status()).toBe(200);
-    await expect(page).toHaveTitle(/Christopher Hernandez/i);
-  });
-
-  test("no unhandled console errors on load", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("pageerror", (err) => errors.push(err.message));
-    await page.goto("/");
-    // Give hydration a moment
-    await page.waitForTimeout(500);
-    const relevantErrors = errors.filter(
-      (message) => !/cloudflareinsights\.com/i.test(message),
-    );
-    expect(relevantErrors).toHaveLength(0);
-  });
+test("individual figures in an article album share one keyboard carousel", async ({
+  page,
+}) => {
+  await page.goto("/writing/hello-world/");
+  const second = page.locator("[data-photo-gallery] a.photo-open").nth(1);
+  await second.click();
+  const dialog = page.getByRole("dialog", { name: "Enlarged photo" });
+  await expect(dialog.getByRole("status")).toContainText("2 / 3");
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.getByRole("status")).toContainText("3 / 3");
+  await page.keyboard.press("Escape");
+  await expect(second).toBeFocused();
 });
 
-// ─── Desktop ─────────────────────────────────────────────────────────────────
+test("compact Home keeps the latest article and footer in view", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 256 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(
+    page.getByRole("link", { name: /^Latest writing:/ }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollHeight),
+  ).toBeLessThanOrEqual(257);
+});
 
-test.describe("desktop layout", () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
+test("read the newest article directly, navigate back, and search the archive", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await page.getByRole("link", { name: /^Latest writing:/ }).click();
+  await expect(page).toHaveURL(/\/writing\/nerv\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("NERV");
+  await page.reload();
+  await page
+    .getByRole("link", { name: "Back to writing", exact: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/writing\/$/);
+  const search = page.getByRole("searchbox");
+  await search.fill("antimeridian");
+  await expect(page.locator("#writing-results")).toContainText(/date line/i);
+  await search.fill("zzqqxxnothere");
+  await expect(page.getByRole("status").first()).toContainText(/no|0/i);
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(search).toHaveValue("");
+  expect(errors).toEqual([]);
+});
 
-  test("renders the hero name", async ({ page }) => {
-    await page.goto("/");
-    // The glitch title resolves to the canonical name after mount
-    const heading = page.locator(".hero__name, h1").first();
-    await expect(heading).toBeVisible();
-    await expect(heading).toContainText(/christopher/i);
+test("certifications disclose on demand; carousel returns focus to the selected photo", async ({
+  page,
+}) => {
+  await page.goto("/work/");
+  const group = page.locator("details").filter({
+    has: page.getByRole("heading", { name: "Certifications", exact: true }),
   });
-
-  test("renders the role / subtitle", async ({ page }) => {
-    await page.goto("/");
-    const role = page.locator(".role-link");
-    await expect(role).toBeVisible();
-    await expect(role).toContainText(/senior software engineer/i);
+  const summary = group.locator("summary");
+  await expect(summary).toHaveText("Certifications");
+  await expect(group).not.toHaveAttribute("open", "");
+  const credential = group.getByRole("link", {
+    name: "AWS Certified Cloud Practitioner",
   });
+  await expect(credential).toBeHidden();
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  await expect(credential).toBeVisible();
+  await expect(credential).toHaveAttribute(
+    "href",
+    /7f3bc92d.*linked_in_profile$/,
+  );
+  await page.keyboard.press("Enter");
+  await expect(credential).toBeHidden();
+  const photos = page.locator(".skate-photos a.photo-open");
+  await photos.nth(1).click();
+  const dialog = page.getByRole("dialog", { name: "Enlarged photo" });
+  await expect(dialog.getByRole("status")).toContainText("2 / 3");
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.getByRole("status")).toContainText("3 / 3");
+  await dialog.getByRole("button", { name: "Previous image" }).click();
+  await expect(dialog.getByRole("status")).toContainText("2 / 3");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(photos.nth(1)).toBeFocused();
+});
 
-  test("sigil panel is visible at desktop width", async ({ page }) => {
-    await page.goto("/");
-    const sigilPanel = page.locator(".sigil-panel");
-    await expect(sigilPanel).toBeVisible();
+test("the two Lodge project previews open as one keyboard gallery", async ({ page }) => {
+  await page.goto("/lodge/");
+  const second = page.getByRole("link", { name: /^Enlarge: GHMasons/ });
+  await second.click();
+  const dialog = page.getByRole("dialog", { name: "Enlarged photo" });
+  await expect(dialog.getByRole("img", { name: /^GHMasons/ })).toBeVisible();
+  await expect(dialog.getByRole("status")).toContainText("2 / 2");
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.getByRole("img", { name: /^MILodges/ })).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(dialog.getByRole("status")).toContainText("2 / 2");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(second).toBeFocused();
+});
+
+test("Lodge talk titles open their descriptions on the interactive site", async ({ page }) => {
+  for (const title of ["Recovering the Lost Keys of Freemasonry", "The Alchemical Keys to Masonic Ritual"]) {
+    await page.goto("/lodge/");
+    await page.getByRole("link", { name: title, exact: true }).click();
+    await expect(page.locator("dt").filter({ hasText: title })).toBeInViewport();
+    await expect(page.getByRole("link", { name: "Arrange a visit" })).toBeVisible();
+  }
+});
+
+test.describe("without JavaScript", () => {
+  test.use({
+    javaScriptEnabled: false,
+    contextOptions: { reducedMotion: "reduce" },
   });
+  test("Lodge features both sites and deep-links into the presentation register", async ({ page }) => {
+    await page.goto("/writing/");
+    const talks = page.locator("details").filter({ hasText: "Available Masonic presentations" });
+    const visit = talks.getByRole("link", { name: "Arrange a visit" });
+    await expect(talks).not.toHaveAttribute("open", "");
+    await expect(visit).toBeHidden();
 
-  test("sigil SVG renders", async ({ page }) => {
-    await page.goto("/");
-    const svg = page.locator(".sigil-panel svg").first();
-    await expect(svg).toBeVisible();
+    await page.goto("/lodge/");
+    const sites = page.getByRole("region", { name: "On my workbench" });
+    for (const [name, url] of [["MILodges.com", "https://milodges.com/"], ["GHMasons.com", "https://ghmasons.com/"]]) {
+      const link = sites.getByRole("link", { name, exact: true });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", url);
+    }
+    await page.getByRole("link", { name: "Masonic presentations", exact: true }).press("Enter");
+    await expect(page).toHaveURL(/\/lodge\/#masonic-presentations$/);
+    await page.getByRole("link", { name: "Talk descriptions and booking" }).press("Enter");
+    await expect(page).toHaveURL(/\/writing\/#masonic-presentations$/);
+    await expect(talks).toHaveAttribute("open", "");
+    await expect(visit).toBeInViewport();
+    await talks.locator("summary").press("Enter");
+    await expect(visit).toBeHidden();
   });
-
-  test("all social links are present and have valid hrefs", async ({
+  test("the Writing subscription link opens the RSS feed by keyboard", async ({ page }) => {
+    await page.goto("/writing/");
+    const feed = page.getByRole("link", { name: "Subscribe via RSS" });
+    await expect(feed).toBeVisible();
+    const [response] = await Promise.all([
+      page.waitForResponse((response) => new URL(response.url()).pathname === "/feed.xml"),
+      feed.press("Enter"),
+    ]);
+    expect(response.status()).toBe(200);
+    expect(await response.text()).toContain('<rss version="2.0"');
+    await expect(page).toHaveURL(/\/feed\.xml$/);
+  });
+  test("direct pages render without horizontal overflow; missing pages return 404", async ({
     page,
-  }) => {
-    await page.goto("/");
-    const links = page.locator(".link-card");
-    const count = await links.count();
-    expect(count).toBeGreaterThanOrEqual(3);
-
-    for (let i = 0; i < count; i++) {
-      const href = await links.nth(i).getAttribute("href");
-      expect(href).toBeTruthy();
-      expect(href).toMatch(/^https?:\/\//);
+  }, testInfo) => {
+    for (const path of [
+      "/",
+      "/about/",
+      "/work/",
+      "/writing/",
+      "/writing/hermes/",
+      "/writing/hello-world/",
+      "/lodge/",
+      "/contact/",
+    ]) {
+      expect((await page.goto(path))?.status()).toBe(200);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+        path,
+      ).toBe(true);
+      if (path === "/writing/hermes/" || path === "/writing/hello-world/") {
+        const back = page.getByRole("main").getByRole("link", { name: "Back to writing", exact: true });
+        await expect(back).toHaveCount(2);
+        for (const link of await back.all()) await expect(link).toHaveAttribute("href", "/writing/");
+      }
+      if (path === "/lodge/" && testInfo.project.name === "desktop")
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollHeight <= innerHeight + 1,
+          ),
+        ).toBe(true);
+      if (path === "/work/") {
+        const summary = page
+          .locator("summary")
+          .filter({ hasText: /^Certifications$/ });
+        await summary.scrollIntoViewIfNeeded();
+        if (testInfo.project.use.hasTouch) await summary.tap();
+        else await summary.click();
+        await expect(
+          page.getByRole("link", { name: /Cloud Practitioner/ }),
+        ).toBeVisible();
+      }
     }
-  });
-
-  test("GitHub link points to correct profile", async ({ page }) => {
-    await page.goto("/");
-    const githubLink = page.locator('.link-card[href*="github"]');
-    await expect(githubLink).toBeVisible();
-    await expect(githubLink).toHaveAttribute(
-      "href",
-      /github\.com\/chernandez7/i,
-    );
-  });
-
-  test("LinkedIn link points to correct profile", async ({ page }) => {
-    await page.goto("/");
-    const linkedinLink = page.locator('.link-card[href*="linkedin"]');
-    await expect(linkedinLink).toBeVisible();
-    await expect(linkedinLink).toHaveAttribute("href", /linkedin\.com/i);
-  });
-
-  test("work history section renders with Tempus AI", async ({ page }) => {
-    await page.goto("/");
-    // Navigate to the history section (it may be off-screen on first load)
-    const historyList = page.locator(".page-section--history .work-history");
-    await expect(historyList).toBeAttached();
-    const tempus = page.locator(".work-history__company", {
-      hasText: "Tempus AI",
-    });
-    await expect(tempus).toBeAttached();
-  });
-
-  test("corner sanctuary element is present in DOM", async ({ page }) => {
-    await page.goto("/");
-    const corner = page.locator(".corner-sanctuary");
-    await expect(corner).toBeAttached();
-  });
-
-  test("external links open in new tab", async ({ page }) => {
-    await page.goto("/");
-    const links = page.locator('.link-card[href^="https"]');
-    const count = await links.count();
-    for (let i = 0; i < count; i++) {
-      const target = await links.nth(i).getAttribute("target");
-      expect(target).toBe("_blank");
-    }
-  });
-
-  test("external links have rel=noopener", async ({ page }) => {
-    await page.goto("/");
-    const links = page.locator('.link-card[href^="https"]');
-    const count = await links.count();
-    for (let i = 0; i < count; i++) {
-      const rel = await links.nth(i).getAttribute("rel");
-      expect(rel).toMatch(/noopener/);
+    for (const path of ["/writing/not-published/", "/wip/"]) {
+      expect((await page.goto(path))?.status()).toBe(404);
+      await expect(
+        page.getByRole("heading", { name: "Page not found." }),
+      ).toBeVisible();
     }
   });
 });
 
-// ─── Mobile ──────────────────────────────────────────────────────────────────
-
-test.describe("mobile layout", () => {
-  test.use({ viewport: { width: 390, height: 844 } }); // iPhone 14 Pro
-
-  test("page stack locks to sections on mobile", async ({ page }) => {
-    await page.goto("/");
-
-    const stack = page.locator(".page-stack");
-    const historySection = page.locator(".page-section--history");
-    await expect(stack).toBeVisible();
-    await expect(historySection).toBeAttached();
-
-    await expect(page.locator(".perf-hud")).toHaveCount(0);
-
-    const snapType = await stack.evaluate(
-      (element) => getComputedStyle(element).scrollSnapType,
-    );
-    expect(snapType).toBe("y mandatory");
-
-    const dimensions = await stack.evaluate((element) => ({
-      clientHeight: element.clientHeight,
-      scrollHeight: element.scrollHeight,
-    }));
-    expect(dimensions.scrollHeight).toBeGreaterThan(dimensions.clientHeight);
-
-    const initialTop = await stack.evaluate((element) => element.scrollTop);
-
-    await historySection.evaluate((element) => {
-      element.scrollIntoView({ block: "start", behavior: "auto" });
-    });
-
-    await expect
-      .poll(async () => {
-        const currentTop = await stack.evaluate((element) => element.scrollTop);
-        return currentTop !== initialTop;
-      })
-      .toBe(true);
-  });
-
-  test("page loads without JS errors", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("pageerror", (err) => errors.push(err.message));
-    await page.goto("/");
-    await page.waitForTimeout(500);
-    const relevantErrors = errors.filter(
-      (message) => !/cloudflareinsights\.com/i.test(message),
-    );
-    expect(relevantErrors).toHaveLength(0);
-  });
-
-  test("sigil panel is visible on mobile", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
-    const sigilPanel = page.locator(".sigil-panel");
-    // At <=860px, the mobile override intentionally shows the panel.
-    await expect(sigilPanel).toBeVisible();
-    await expect(sigilPanel).toHaveCSS("display", "grid");
-    await expect(sigilPanel.locator("svg")).toHaveCount(2);
-  });
-
-  test("hero name is visible on mobile", async ({ page }) => {
-    await page.goto("/");
-    const heading = page.locator(".hero__name, h1").first();
-    await expect(heading).toBeVisible();
-    await expect(heading).toContainText(/christopher/i);
-  });
-
-  test("arcane section is above hero and history on mobile", async ({
-    page,
-  }) => {
-    await page.goto("/");
-
-    const stack = page.locator(".page-stack");
-    const hero = page.locator(".page-section--hero");
-    const history = page.locator(".page-section--history");
-    const esoteric = page.locator(".page-section--esoteric");
-
-    await expect(stack).toBeVisible();
-    await expect(hero).toBeVisible();
-    await expect(history).toBeVisible();
-    await expect(esoteric).toBeVisible();
-
-    const positions = await page.evaluate(() => {
-      const getTop = (selector: string) =>
-        document.querySelector(selector)?.getBoundingClientRect().top ?? 0;
-
-      return {
-        heroTop: getTop(".page-section--hero"),
-        historyTop: getTop(".page-section--history"),
-        esotericTop: getTop(".page-section--esoteric"),
-      };
-    });
-
-    expect(positions.historyTop).toBeGreaterThanOrEqual(positions.heroTop);
-    expect(positions.esotericTop).toBeGreaterThanOrEqual(positions.historyTop);
-  });
-
-  test("social links are visible and tappable on mobile", async ({ page }) => {
-    await page.goto("/");
-    const links = page.locator(".link-card");
-    const count = await links.count();
-    expect(count).toBeGreaterThanOrEqual(3);
-    // First link should be in viewport
-    await expect(links.first()).toBeVisible();
-  });
-
-  test("page does not overflow horizontally on mobile", async ({ page }) => {
-    await page.goto("/");
-    const bodyWidth = await page.evaluate(() => document.body.scrollWidth);
-    const viewportWidth = await page.evaluate(() => window.innerWidth);
-    expect(bodyWidth).toBeLessThanOrEqual(viewportWidth);
-  });
-});
-
-// ─── Accessibility ────────────────────────────────────────────────────────────
-
-test.describe("accessibility basics", () => {
-  test("page has a landmark heading", async ({ page }) => {
-    await page.goto("/");
-    const h1 = page.locator("h1");
-    await expect(h1.first()).toBeVisible();
-  });
-
-  test("all images have alt text or aria-hidden", async ({ page }) => {
-    await page.goto("/");
-    const images = page.locator("img");
-    const count = await images.count();
-    for (let i = 0; i < count; i++) {
-      const img = images.nth(i);
-      const alt = await img.getAttribute("alt");
-      const ariaHidden = await img.getAttribute("aria-hidden");
-      expect(alt !== null || ariaHidden === "true").toBeTruthy();
-    }
-  });
+test("legacy links resolve to the permanent route; internal navigation is keyboard reachable", async ({
+  page,
+  browserName,
+}) => {
+  await page.goto("/#hermes");
+  await expect(page).toHaveURL(/\/writing\/hermes\/$/);
+  await page.goto("/lodge/");
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+  await expect(
+    page.getByRole("link", { name: "Skip to content" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+  await page.getByRole("link", { name: "Contact", exact: true }).click();
+  await expect(page).toHaveURL(/\/contact\/$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/lodge\/#main$/);
 });
