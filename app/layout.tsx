@@ -3,6 +3,8 @@ import Link from "next/link";
 import Script from "next/script";
 import type { ReactNode } from "react";
 import SiteNav from "../components/SiteNav";
+import { SignalWord } from "../components/SignalType";
+import SignalDrift from "../components/SignalDrift";
 import { author, origin } from "../lib/site";
 import "../styles/globals.css";
 
@@ -51,11 +53,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </main>
           <footer className="colophon">
             <span className="inscription" lang="la">
-              Ordo ab chao
+              Ordo ab <SignalWord misread="ordo">chao</SignalWord>
             </span>
             <SiteNav footer />
           </footer>
         </div>
+        <SignalDrift />
         {process.env.NEXT_PUBLIC_CF_BEACON_TOKEN && (
           <Script
             strategy="afterInteractive"

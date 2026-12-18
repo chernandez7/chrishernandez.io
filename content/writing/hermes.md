@@ -2,7 +2,7 @@
 title: "Hermes, what should I practice next?"
 description: "I wanted a local agent to quiz me on a year of notes. First I had to teach it to open one."
 category: AI field notes
-date: "2026-12-16"
+date: "2026-12-18"
 tags: [Hermes Agent, Hermeticism, local inference, Obsidian, agent skills, recall practice]
 status: published
 ---

@@ -1,4 +1,6 @@
 import { PageInfo } from "../../components/PageInfo";
+import { SignalWord } from "../../components/SignalType";
+import CssTape from "../../components/CssTape";
 import { pageMetadata, sectionPage } from "../../lib/site";
 
 const info = sectionPage("contact");
@@ -12,7 +14,7 @@ export default function ContactPage() {
         <div className="folio-leaf">
           <div className="folio-spread contact-spread">
             <div>
-              <h1 id="elsewhere-title">Elsewhere.</h1>
+              <h1 id="elsewhere-title"><SignalWord misread="Elsewhen">Elsewhere</SignalWord>.</h1>
               <p className="folio-intro">
                 For an engineering conversation or an invitation to speak at
                 your lodge, LinkedIn is the best place to reach me.
@@ -42,7 +44,7 @@ export default function ContactPage() {
               </ul>
             </div>
             <figure className="folio-study">
-              <div tabIndex={-1} className="echo-plate">
+              <CssTape tabIndex={-1} className="echo-plate">
                 <svg
                   id="echo-drawing"
                   viewBox="0 0 400 212"
@@ -144,7 +146,7 @@ export default function ContactPage() {
                     />
                   </svg>
                 </label>
-              </div>
+              </CssTape>
               <figcaption>
                 Whispering gallery <i>A signal and its reply.</i>
               </figcaption>

@@ -18,7 +18,10 @@ export default function WritingSearch({ index, children }: { index: readonly Sea
   return (
     <>
       <header className="edition-head">
-        <h1 id="writing-title">Writing &amp; talks.</h1>
+        <div>
+          <h1 id="writing-title">Writing &amp; talks.</h1>
+          <a className="jump" href="/feed.xml" type="application/rss+xml">Subscribe via RSS</a>
+        </div>
         <div className="writing-find" role="search" aria-label="Articles">
           <label htmlFor="writing-query">Search writing</label>
           <div className="query-field">
@@ -37,7 +40,7 @@ export default function WritingSearch({ index, children }: { index: readonly Sea
       </p>
       <section id="writing-results" aria-label="Matching articles" hidden={!searching}>
         <ul className="match-list">{matches.map((article) => (
-          <li key={article.slug}><a href={`/writing/${article.slug}/`}>{article.title}</a><PostFacts article={article} /></li>
+          <li key={article.slug}><a data-reading={article.slug} href={`/writing/${article.slug}/`}>{article.title}</a><PostFacts article={article} /></li>
         ))}</ul>
       </section>
       <div className="writing-browse" hidden={searching}>{children}</div>

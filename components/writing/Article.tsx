@@ -38,6 +38,10 @@ function Contents({ entries }: { entries: readonly OutlineEntry[] }) {
   ))}</ul>;
 }
 
+function BackToWriting({ className }: { className?: string }) {
+  return <Link prefetch={false} className={className} href="/writing/"><span aria-hidden="true">←</span> Back to writing</Link>;
+}
+
 export default async function Article({ slug }: { slug: string }) {
   const article = await getArticle(slug);
   if (!article) notFound();
@@ -45,20 +49,20 @@ export default async function Article({ slug }: { slug: string }) {
   const prose = (
     <article className="entry-prose">
       <header>
-        {!outline.length && <Link prefetch={false} className="entry-back" href="/writing/">← Writing &amp; Talks</Link>}
+        {!outline.length && <BackToWriting className="entry-back" />}
         <p className="stamp">{meta.category}</p><h1 id={`${slug}-title`}>{meta.title}</h1>
         <PostFacts article={meta} />
       </header>
       <Cover slug={slug} />
       <Body tree={body} />
-      <p className="entry-meta entry-tail"><Link prefetch={false} href="/writing/">Back to Writing &amp; Talks</Link></p>
+      <p className="entry-meta entry-tail"><BackToWriting /></p>
     </article>
   );
   return (
     <section className="sheet" id={slug} data-parent="writing" tabIndex={-1} aria-labelledby={`${slug}-title`}>
       {outline.length ? <div className="entry-layout">
         <nav className="entry-contents" aria-label="On this page">
-          <Link prefetch={false} href="/writing/"><span aria-hidden="true">←</span> Back to writing</Link>
+          <BackToWriting />
           <ContentsDisclosure><Contents entries={outline} /></ContentsDisclosure>
         </nav>
         {prose}

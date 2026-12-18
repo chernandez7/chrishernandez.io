@@ -28,7 +28,7 @@ export const sections = {
   ],
   about: [
     "About me",
-    "Christopher Hernandez on engineering, music, photography, and the local history he helps Michigan lodges share.",
+    "Christopher Hernandez on engineering in West Michigan, recording metal, photography, and a growing interest in Grand Haven’s history.",
   ],
   work: [
     "Work and education",
@@ -40,7 +40,7 @@ export const sections = {
   ],
   lodge: [
     "Lodge work",
-    "A personal account of degree work, lodge education, and building MILodges and the public site for Grand Haven Lodge No. 139.",
+    "Christopher Hernandez on degree work at Grand Haven Lodge No. 139, building MILodges.com and GHMasons.com, and the Masonic presentations he can bring to a lodge.",
   ],
   contact: [
     "Elsewhere",
@@ -140,6 +140,15 @@ export function pageGraph(page: Page) {
       : []),
     ...(page.path !== "/" ? [{ name: page.title, item: url }] : []),
   ];
+  const breadcrumb = crumbs.length > 1 ? {
+    "@type": "BreadcrumbList",
+    "@id": url + "#breadcrumb",
+    itemListElement: crumbs.map((c, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      ...c,
+    })),
+  } : undefined;
   const web = {
     "@type": page.article ? "WebPage" : page.type,
     "@id": url + "#page",
@@ -149,7 +158,7 @@ export function pageGraph(page: Page) {
     inLanguage: "en-US",
     isPartOf: site,
     primaryImageOfPage: { "@id": url + "#image" },
-    breadcrumb: { "@id": url + "#breadcrumb" },
+    ...(breadcrumb && { breadcrumb: { "@id": breadcrumb["@id"] } }),
     ...(page.article
       ? { mainEntity: { "@id": url + "#article" } }
       : page.type === "ProfilePage"
@@ -188,15 +197,7 @@ export function pageGraph(page: Page) {
         width: 1200,
         height: 630,
       },
-      {
-        "@type": "BreadcrumbList",
-        "@id": url + "#breadcrumb",
-        itemListElement: crumbs.map((c, i) => ({
-          "@type": "ListItem",
-          position: i + 1,
-          ...c,
-        })),
-      },
+      ...(breadcrumb ? [breadcrumb] : []),
       ...(page.article
         ? [
             {

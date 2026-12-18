@@ -1,4 +1,5 @@
 import { PageInfo } from "../../components/PageInfo";
+import { SplitLabel } from "../../components/SignalType";
 import { pageMetadata, sectionPage } from "../../lib/site";
 import Plate from "../../components/Plate";
 import Link from "next/link";
@@ -14,9 +15,9 @@ export default function AboutPage() {
         <div className="bio-spread">
           <div className="bio-margin">
             <Plate
-              kind="temple"
-              label="unfinished temple"
-              description="An unfinished temple stands beneath an all-seeing eye. Inside the pupil is a smaller copy of the same engraving; the view follows it inward in a continuous loop."
+              kind="arch"
+              label="Arch construction"
+              description="A front elevation of a stone arch. Fine lines run from a single compass point to the joints. The keystone lowers into the gap at the crown, then lifts out again."
             />
           </div>
           <div className="bio-copy">
@@ -29,12 +30,11 @@ export default function AboutPage() {
             </p>
             <p>
               I boulder, do calisthenics, and like a good book with my coffee.
-              Right now I’m reading <cite>Dune</cite>. History and philosophy
-              drew me to <Link href="/lodge/">lodge work</Link>. I help Michigan
-              lodges share their history online.
+              Right now I’m reading <cite>Dune</cite>. I’m also starting to look
+              into ways to share <Link href="/lodge/#lodge-room">Grand Haven’s local history</Link> online.
             </p>
             <Link className="jump" href="/work/">
-              Work and education →
+              <SplitLabel mark="leader">Work and education →</SplitLabel>
             </Link>
           </div>
         </div>

@@ -2,7 +2,7 @@
 title: "Hello, world!"
 description: "The first note of this edition, and a few screenshots of the site it replaces."
 category: Personal
-date: "2026-12-16"
+date: "2026-12-18"
 tags: [personal sites, redesign, site history]
 status: published
 ---

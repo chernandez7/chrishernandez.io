@@ -1,4 +1,5 @@
 import { PageInfo } from "../../components/PageInfo";
+import { SignalWord } from "../../components/SignalType";
 import { pageMetadata, sectionPage } from "../../lib/site";
 import Plate from "../../components/Plate";
 import Image from "../../components/GalleryImage";
@@ -28,7 +29,7 @@ export default function WorkPage() {
               </ol>
               <div>
                 <h2>
-                  <a className="org-link" href="https://www.tempus.com/">
+                  <a className="org-link" data-sign="lens" href="https://www.tempus.com/">
                     Tempus AI
                   </a>
                 </h2>
@@ -39,7 +40,7 @@ export default function WorkPage() {
                   customer identity and access management (CIAM).
                 </p>
                 <ul className="skills" aria-label="Tempus skills">
-                  <li>Frontend Systems</li>
+                  <li><SignalWord>Frontend Systems</SignalWord></li>
                   <li>Backend Architecture</li>
                   <li>Cloud Platforms</li>
                   <li>Scalable Data</li>
@@ -69,6 +70,7 @@ export default function WorkPage() {
                 <h2>
                   <a
                     className="org-link"
+                    data-sign="axes"
                     href="https://www.accenture.com/en/about/accenture-innovation/connected-innovation-centers?country=US"
                   >
                     Liquid Studios
@@ -81,7 +83,7 @@ export default function WorkPage() {
                   vision systems.
                 </p>
                 <ul className="skills" aria-label="Liquid Studios skills">
-                  <li>Computer Vision</li>
+                  <li><SignalWord>Computer Vision</SignalWord></li>
                   <li>AR &amp; VR</li>
                   <li>Rapid Prototyping</li>
                 </ul>
@@ -112,7 +114,7 @@ export default function WorkPage() {
                 </p>
                 <ul className="skills" aria-label="Alluxo skills">
                   <li>Product Design</li>
-                  <li>Systems Design</li>
+                  <li><SignalWord>Systems Design</SignalWord></li>
                   <li>Engineering Leadership</li>
                 </ul>
               </div>
@@ -138,6 +140,7 @@ export default function WorkPage() {
                 <h2>
                   <a
                     className="org-link"
+                    data-sign="ollie"
                     href="https://www.youtube.com/watch?v=W6vzzWpSz74"
                     aria-label="Own It Technologies: watch the archived Own the Spot video"
                   >
@@ -197,7 +200,7 @@ export default function WorkPage() {
                 </figure>
                 <ul className="skills" aria-label="Own It Technologies skills">
                   <li>Mobile &amp; API Systems</li>
-                  <li>Community Growth</li>
+                  <li><SignalWord>Community Growth</SignalWord></li>
                 </ul>
               </div>
               <Plate
@@ -311,7 +314,7 @@ export default function WorkPage() {
               </ol>
               <div>
                 <h2 id="loyola-name">
-                  <a className="org-link" href="https://www.luc.edu/">
+                  <a className="org-link" data-sign="cells" href="https://www.luc.edu/">
                     Loyola University Chicago
                   </a>
                 </h2>
@@ -334,7 +337,7 @@ export default function WorkPage() {
                 </p>
                 <ul className="skills" aria-label="Computer science studies">
                   <li>C++</li>
-                  <li>GPU Programming</li>
+                  <li><SignalWord>GPU Programming</SignalWord></li>
                   <li>Distributed Simulation</li>
                 </ul>
               </div>

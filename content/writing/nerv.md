@@ -2,7 +2,7 @@
 title: "NERV: I just wanted a better new tab"
 description: "A friend showed me his bookmark page. A day later mine had a Tree of Life and could tell me whether the lights were syncing to my TV."
 category: Engineering
-date: "2026-12-16"
+date: "2026-12-18"
 tags: [homelab, self-hosting, personal dashboards, Evangelion, browser extensions]
 status: published
 ---

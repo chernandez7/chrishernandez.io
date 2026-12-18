@@ -107,6 +107,9 @@ for (const path of pages) {
       url,
     );
     assert.equal(meta("og:url"), url);
+    assert.ok(tags("link").some((n) =>
+      attr(n, "rel") === "alternate" && attr(n, "type") === "application/rss+xml" &&
+      attr(n, "href") === `${origin}/feed.xml`), "Missing RSS autodiscovery link");
     const title = tags("title")[0].childNodes[0].value;
     one(title, titles);
     one(meta("description"), descriptions);
@@ -126,7 +129,18 @@ for (const path of pages) {
         .childNodes[0].value,
     )["@graph"];
     const article = path.startsWith("/writing/") && path !== "/writing/";
-    assert.ok(graph.some((n) => n.url === url && n["@id"] === url + "#page"));
+    const web = graph.find((n) => n.url === url && n["@id"] === url + "#page");
+    assert.ok(web);
+    const trail = graph.find((n) => n["@type"] === "BreadcrumbList");
+    if (path === "/") {
+      assert.equal(trail, undefined);
+      assert.equal(web.breadcrumb, undefined);
+    } else {
+      assert.ok(trail);
+      assert.equal(web.breadcrumb["@id"], trail["@id"]);
+      assert.deepEqual(trail.itemListElement.map((item) => item.item),
+        [`${origin}/`, ...(article ? [`${origin}/writing/`] : []), url]);
+    }
     const posting = graph.find((n) => n["@type"] === "BlogPosting");
     assert.equal(Boolean(posting), article);
     if (article) {

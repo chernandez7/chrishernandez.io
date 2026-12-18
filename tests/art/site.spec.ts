@@ -28,11 +28,13 @@ test("the living field starts from a responsive print and captures the exact fra
   const pause = frame.getByRole("button", { name: "Pause artwork" });
   const play = frame.getByRole("button", { name: "Play artwork" });
   await pause.press("Enter");
+  await expect(frame).toHaveAttribute("data-tape", "brake");
   await expect(print).toBeVisible();
   await expect(canvas).toBeHidden();
   expect(await frame.boundingBox()).toEqual(geometry);
   expect(await print.evaluate(el => (el as HTMLImageElement).currentSrc === document.querySelector("canvas")!.toDataURL())).toBe(true);
   await play.press("Space");
+  await expect(frame).toHaveAttribute("data-tape", "lock");
   await expect(canvas).toBeVisible();
   await expect(print).toBeHidden();
   expect(modules.some(path => path.includes("/studies/"))).toBe(false);
@@ -57,7 +59,7 @@ test("plates suspend outside the viewport, keep their own pause, and reset to th
   const opening = await svg.innerHTML();
   expect(opening).toContain("<path");
   expect(await first.locator("button").getAttribute("aria-controls")).toBe(await svg.getAttribute("id"));
-  expect(requests.some(src => src.startsWith("/art/"))).toBe(false);
+  expect(requests.filter(src => src.startsWith("/art/"))).toEqual([]);
   await first.scrollIntoViewIfNeeded();
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(first).toHaveAttribute("data-playing", "");
@@ -81,12 +83,36 @@ test("plates suspend outside the viewport, keep their own pause, and reset to th
   expect(requests.some(src => src.startsWith("/art/field/"))).toBe(false);
 });
 
+test("signal faults keep the real link usable and leave clean lettering with reduced motion", async ({ page, browserName }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const word = page.locator(".spec-head .signal-type");
+  await expect(page.locator("#field-canvas")).toBeVisible();
+  await word.hover();
+  await expect(word).toHaveAttribute("data-fault", /^(rain|typo)$/);
+  await expect(word).toHaveText("systems");
+  const writing = page.getByRole("link", { name: "Writing & Talks", exact: true });
+  const target = await writing.boundingBox();
+  await page.getByRole("link", { name: "Work", exact: true }).focus();
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+  await expect(writing).toBeFocused();
+  await expect(writing.locator("[data-echo]")).toBeVisible();
+  expect(await writing.boundingBox()).toEqual(target);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(word.locator(".signal-error")).toBeHidden();
+  await expect(word).toHaveText("systems");
+  await expect(writing.locator("[data-echo]")).toBeHidden();
+  await writing.press("Enter");
+  await expect(page).toHaveURL(/\/writing\/$/);
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("the field, its writing link, and an interior engraving remain usable", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("img", { name: /Nineteen equal circles/ })).toBeVisible();
     await expect(page.locator("#field-status")).toBeVisible();
+    await expect(page.locator(".spec-head .signal-error")).toBeHidden();
     await expect(page.getByRole("button", { name: "Pause artwork" })).toHaveCount(0);
     await page.getByRole("link", { name: /^Latest writing:/ }).click();
     await expect(page).toHaveURL(/\/writing\/[^/]+\/$/);

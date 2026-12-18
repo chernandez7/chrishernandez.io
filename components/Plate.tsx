@@ -23,6 +23,7 @@ export default function Plate({ kind, description, label, variant = "work-study"
     <figure className={[category, className].filter(Boolean).join(" ")} data-plate={kind} data-motion-label={label}>
       <div tabIndex={-1} className="study-frame">
         {href ? <a href={href} tabIndex={-1} aria-label={`Read the ${label} essay`}>{svg}</a> : svg}
+        <i className="tape-band" aria-hidden="true" />
         <PlateMotion id={id} kind={kind} label={label} />
       </div>
       {children && <figcaption>{children}</figcaption>}

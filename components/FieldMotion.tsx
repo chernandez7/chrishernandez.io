@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { artModule, labelMotion } from "../lib/art/motion";
+import { createTape } from "../lib/art/tape";
 
 type Field = {
   resize: (aspect: number) => void;
@@ -18,6 +19,7 @@ function install(button: HTMLButtonElement, surface: HTMLElement, canvas: HTMLCa
   let still = false, visible = false, disposed = false, loading = false, failed = false;
   let engine: Engine | undefined, field: Field | undefined, ctx: CanvasRenderingContext2D | null = null;
   let frame = 0, previous: number | null = null, remainder = 0;
+  const tape = createTape(surface);
   try { still = (sessionStorage.getItem(preference) ?? sessionStorage.getItem("ch:hide-field")) === "1"; }
   catch { /* The switch also works without storage. */ }
 
@@ -61,7 +63,7 @@ function install(button: HTMLButtonElement, surface: HTMLElement, canvas: HTMLCa
     if (previous !== null) remainder += Math.min(now - previous, 2 * stepMs);
     previous = now;
     while (remainder >= stepMs) { field.step(); remainder -= stepMs; }
-    field.draw(ctx, canvas.width, canvas.height, remainder / stepMs);
+    if (canvas.hidden || tape.paint(now)) field.draw(ctx, canvas.width, canvas.height, remainder / stepMs);
     canvas.hidden = false;
     poster.hidden = true;
     if (print.hasAttribute("src")) discardPrint();
@@ -69,8 +71,8 @@ function install(button: HTMLButtonElement, surface: HTMLElement, canvas: HTMLCa
   }
   function sync() {
     if (disposed) return;
-    document.documentElement.toggleAttribute("data-art-motion", !still && !reduce.matches && !document.hidden && !failed);
     button.hidden = reduce.matches || failed;
+    tape.sync(!button.hidden && visible && !document.hidden, eligible() && !!engine);
     status.hidden = !button.hidden;
     labelMotion(button, still, "artwork");
     if (!eligible()) {
@@ -98,6 +100,7 @@ function install(button: HTMLButtonElement, surface: HTMLElement, canvas: HTMLCa
     }
     try { sessionStorage.setItem(preference, still ? "1" : "0"); } catch { /* Optional. */ }
     sync();
+    tape.transport(still);
   }
   const visibility = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
   const resize = new ResizeObserver(() => { if (field && eligible()) size(); sync(); });
@@ -111,6 +114,7 @@ function install(button: HTMLButtonElement, surface: HTMLElement, canvas: HTMLCa
   sync();
   return () => {
     disposed = true;
+    tape.dispose();
     cancelAnimationFrame(frame);
     visibility.disconnect();
     resize.disconnect();
@@ -119,7 +123,6 @@ function install(button: HTMLButtonElement, surface: HTMLElement, canvas: HTMLCa
     button.removeEventListener("click", toggle);
     reduce.removeEventListener("change", sync);
     document.removeEventListener("visibilitychange", sync);
-    document.documentElement.removeAttribute("data-art-motion");
   };
 }
 

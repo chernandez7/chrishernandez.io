@@ -6,10 +6,10 @@ import { escapeXml } from "./xml";
 
 async function illustration(page: Page) {
   const sectionArt: Record<string, string> = {
-    about: "temple",
+    about: "arch",
     work: "studio",
     writing: "hello-world",
-    lodge: "wicket",
+    lodge: "inscription",
   };
   const key = page.article?.slug ?? sectionArt[page.card];
   if (key && keys.includes(key))

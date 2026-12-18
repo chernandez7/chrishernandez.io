@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { artModule, labelMotion } from "../lib/art/motion";
+import { createTape } from "../lib/art/tape";
 import type { score } from "../lib/art/server.mjs";
 
 type Score = ReturnType<typeof score>;
@@ -43,9 +44,11 @@ export default function PlateMotion({ id, kind, label }: { id: string; kind: str
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const button = ref.current;
-    const svg = button?.parentElement?.querySelector("svg");
+    const surface = button?.parentElement;
+    const svg = surface?.querySelector("svg");
     const figure = button?.closest("figure");
-    if (!button || !svg || !figure || !("IntersectionObserver" in window)) return;
+    if (!button || !surface || !svg || !figure || !("IntersectionObserver" in window)) return;
+    const tape = createTape(surface);
     const motion = matchMedia("(prefers-reduced-motion: no-preference)");
     let visible = false, paused = false, loading = false, failed = false, disposed = false;
     let score: (() => Score) | undefined;
@@ -57,7 +60,7 @@ export default function PlateMotion({ id, kind, label }: { id: string; kind: str
       if (now - last >= 1000 / 30 - 1) {
         elapsed = (elapsed + now - last) % model.duration;
         last = now;
-        model.draw(elapsed / model.duration);
+        if (tape.paint(now)) model.draw(elapsed / model.duration);
       }
     }
     function sync() {
@@ -69,6 +72,7 @@ export default function PlateMotion({ id, kind, label }: { id: string; kind: str
         try { model = bind(svg, score()); } catch { failed = true; sync(); return; }
       }
       const playing = eligible && !!model;
+      tape.sync(!button.hidden && visible && !document.hidden, playing);
       figure.toggleAttribute("data-playing", playing);
       if (!playing) last = null;
       if (!motion.matches && elapsed) { elapsed = 0; model?.draw(0); }
@@ -85,7 +89,7 @@ export default function PlateMotion({ id, kind, label }: { id: string; kind: str
       visible = entry.isIntersecting && entry.intersectionRatio > 0;
       sync();
     }, { threshold: [0, 0.001] });
-    const toggle = () => { paused = !paused; sync(); };
+    const toggle = () => { paused = !paused; sync(); tape.transport(paused); };
     observer.observe(svg);
     button.addEventListener("click", toggle);
     document.addEventListener("visibilitychange", sync);
@@ -93,6 +97,7 @@ export default function PlateMotion({ id, kind, label }: { id: string; kind: str
     sync();
     return () => {
       disposed = true;
+      tape.dispose();
       observer.disconnect();
       run(draw, false);
       figure.removeAttribute("data-playing");

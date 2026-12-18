@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- The print and its two art-directed stills aren't image transformations. */
 import FieldMotion from "./FieldMotion";
+import { SignalWord } from "./SignalType";
 
 export default function FieldHome({ latest }: { latest: { href: string; title: string } }) {
   return (
@@ -7,7 +8,7 @@ export default function FieldHome({ latest }: { latest: { href: string; title: s
       <div className="specimen">
         <div className="spec-head">
           <h1 id="field-name">Christopher Hernandez</h1>
-          <p><em>Senior Software Engineer II / Tempus AI</em>I solve hard problems and build the systems around them.</p>
+          <p><em>Senior Software Engineer II / Tempus AI</em>I solve hard problems and build the <SignalWord misread="signals">systems</SignalWord> around them.</p>
         </div>
         <figure className="field-figure">
           <div className="swarm-bed" id="swarm-bed">
@@ -20,6 +21,7 @@ export default function FieldHome({ latest }: { latest: { href: string; title: s
               <canvas hidden id="field-canvas" role="img"
                 aria-label="The Flower of Life breaks into fractals, flocks and occasional engraved figures. Their lines travel from one drawing into the next." />
               <img hidden id="field-print" alt="A still frame of the generative drawing, captured where its motion stopped." />
+              <i className="tape-band" aria-hidden="true" />
               <FieldMotion />
             </div>
           </div>

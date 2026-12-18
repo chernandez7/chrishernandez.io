@@ -9,7 +9,7 @@ function Preview({ article, lead = false }: { article: ArticleMeta; lead?: boole
   return (
     <article className="post-preview">
       <Cover slug={article.slug} linked />
-      <Heading><a href={`/writing/${article.slug}/`}>{article.title}</a></Heading>
+      <Heading><a data-reading={article.slug} href={`/writing/${article.slug}/`}>{article.title}</a></Heading>
       <PostFacts article={article} />
       {lead && <p className="post-deck">{article.description}</p>}
     </article>

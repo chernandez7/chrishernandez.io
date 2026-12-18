@@ -25,14 +25,14 @@ export default function TalkRegister() {
       </details>
       <details>
         <summary>Available Masonic presentations</summary>
-        <div className="talk-body" data-photo-gallery="">
+        <div className="talk-body" id="masonic-presentations" tabIndex={-1} data-photo-gallery="">
           <p className="talk-invite"><span>I’m happy to bring either talk to your lodge.</span> <a href="/contact/">Arrange a visit <span aria-hidden="true">→</span></a></p>
           <dl className="index-list">
-            <dt>Recovering the Lost Keys of Freemasonry</dt>
+            <dt id="lost-keys-of-freemasonry" tabIndex={-1}>Recovering the Lost Keys of Freemasonry</dt>
             <dd>A lodge discussion of what Manly P. Hall meant by becoming a Mason, beyond taking the degrees.
               <TalkPhoto file="lost-keys-title.webp" alt="Title slide for Recovering the Lost Keys of Freemasonry, with the cover of Manly P. Hall’s book." />
             </dd>
-            <dt>The Alchemical Keys to Masonic Ritual</dt>
+            <dt id="alchemical-keys-to-masonic-ritual" tabIndex={-1}>The Alchemical Keys to Masonic Ritual</dt>
             <dd>A lodge talk on how alchemical symbols can help us think about the work of shaping our own character.
               <TalkPhoto file="alchemical-keys-title.webp" alt="Title slide for The Alchemical Keys to Masonic Ritual, with an engraving of a figure drawing geometric shapes." />
             </dd>

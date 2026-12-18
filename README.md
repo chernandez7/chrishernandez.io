@@ -4,7 +4,7 @@
 
 [![Static edition checks](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
-Christopher Hernandez’s personal site: software engineering, writing, local history and lodge work. The entrance is a generative drawing; the rest reads like an illustrated field notebook. Each page is an independent static document.
+Christopher Hernandez’s personal site: software engineering, writing, local history and lodge work. Each page is an independent static document. Hover or keyboard-focus the navigation: Work measures its label, Writing overprints it, and Contact sends a pair of echoes. A narrow tracking line occasionally crosses the page. Moving drawings can slip independently; reduced motion keeps the original lettering and still artwork.
 
 ## Inside the edition
 
@@ -13,8 +13,8 @@ Christopher Hernandez’s personal site: software engineering, writing, local hi
 | `/` | The returning field and the latest published piece |
 | `/about/`, `/work/` | Biography, engineering history, education and the Own It contact sheet |
 | `/writing/`, `/writing/<slug>/` | Searchable articles and talks, permanent article URLs, reading times, topic tags, footnotes and outlines |
-| `/lodge/`, `/contact/` | Personal lodge projects and public ways to get in touch |
-| `/sitemap.xml`, `/robots.txt`, `/feed.xml` | Crawl instructions, public URL inventory and an RSS feed |
+| `/lodge/`, `/contact/` | Current projects MILodges.com and GHMasons.com, shareable [Masonic presentations](https://skate.dev/lodge/#masonic-presentations), and contact information |
+| `/sitemap.xml`, `/robots.txt`, `/feed.xml` | Public URL inventory, crawl instructions and the article feed linked from “Subscribe via RSS” on Writing |
 
 ## Run locally
 

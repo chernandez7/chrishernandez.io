@@ -1,4 +1,5 @@
 import type { ArticleMeta } from "../../lib/writing/types";
+import { SignalWord } from "../SignalType";
 
 const dateLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -11,7 +12,7 @@ export default function PostFacts({ article }: { article: ArticleMeta }) {
         {updated && <> (updated <time dateTime={updated}>{dateLabel.format(new Date(updated))}</time>)</>}
         {" · "}<span title="Estimated at 225 words per minute">{minutes} min read</span>
       </p>
-      <ul aria-label="Topics">{tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
+      <ul aria-label="Topics">{tags.map((tag) => <li key={tag}><SignalWord>{tag}</SignalWord></li>)}</ul>
     </div>
   );
 }

@@ -12,6 +12,7 @@
 | Muted ink | `#bfb0ba` | Supporting copy |
 | Rule | `#584656` | Hairlines between entries |
 | Violet | `#b685ab` | Secondary lines within an illustration |
+| Split inks | `#e35464` / `#51b8e3` | A misprinted character or two offset slices of a link label; not a glow around body text |
 
 Use the system serif stacks in [the stylesheet](styles/globals.css): Baskerville or Georgia for display, Georgia for prose. Use system monospace for labels and readings. Keep sizes fluid and the text selectable. The website doesn’t need a remote font service.
 

@@ -2,25 +2,26 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SplitLabel } from "./SignalType";
 
 export default function SiteNav({ footer = false }: { footer?: boolean }) {
   const path = usePathname().replace(/\/$/, "");
   const entries = footer
     ? [
-        ["Lodge", "/lodge/"],
-        ["Contact", "/contact/"],
-      ]
+        ["Lodge", "/lodge/", "eclipse"],
+        ["Contact", "/contact/", "echo"],
+      ] as const
     : [
-        ["About", "/about/"],
-        ["Work", "/work/"],
-        ["Writing & Talks", "/writing/"],
-      ];
+        ["About", "/about/", "carbon"],
+        ["Work", "/work/", "caliper"],
+        ["Writing & Talks", "/writing/", "proof"],
+      ] as const;
   return (
     <nav
       className={footer ? "footlinks" : "nav"}
       aria-label={footer ? "Additional pages" : "Main"}
     >
-      {entries.map(([label, href]) => (
+      {entries.map(([label, href, mark]) => (
         <Link
           key={href}
           href={href}
@@ -33,7 +34,7 @@ export default function SiteNav({ footer = false }: { footer?: boolean }) {
                 : undefined
           }
         >
-          {label}
+          <SplitLabel mark={mark}>{label}</SplitLabel>
         </Link>
       ))}
     </nav>
