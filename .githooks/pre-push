@@ -2,6 +2,6 @@
 set -eu
 cd "$(git rev-parse --show-toplevel)"
 if command -v fnm >/dev/null 2>&1; then
-  exec fnm exec --using="$(cat .nvmrc)" npm run test:e2e
+  exec fnm exec --using="$(cat .nvmrc)" npm run check:browser
 fi
-exec npm run test:e2e
+exec npm run check:browser

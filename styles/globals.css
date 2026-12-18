@@ -1875,7 +1875,7 @@ html:has(#signal) {
   font: 1rem/1.48 var(--press-prose);
 }
 @media (min-width: 57rem) {
-  #work .record {
+  #work .record:has(> .work-study) {
     grid-template-columns: var(--rail-width) minmax(0, 0.84fr) minmax(0, 1.16fr);
     align-items: start;
     column-gap: clamp(1.3rem, 3vw, 3rem);
@@ -2053,19 +2053,6 @@ html:has(.photo-lightbox[open]) {
 }
 .skate-photos figure figcaption span {
   color: var(--press-brass);
-}
-.app-screens {
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-}
-.app-screens .photo-open {
-  justify-self: center;
-}
-.app-screens img {
-  width: auto;
-  max-width: 100%;
-  max-height: 21rem;
-  margin-inline: auto;
 }
 .work-credentials {
   padding-block: 1rem;
@@ -2317,12 +2304,6 @@ html:has(.photo-lightbox[open]) {
   }
   .contact-spread > .folio-study {
     width: min(100%, 22rem);
-  }
-}
-@media (min-width: 57rem) {
-  .app-screens {
-    grid-column: 3;
-    margin-top: 0;
   }
 }
 @media (max-width: 34rem) {

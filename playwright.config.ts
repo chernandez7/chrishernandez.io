@@ -1,5 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
+export const exportServer = {
+  command: "node scripts/serve-export.mjs 0",
+  wait: { stdout: /Serving static export at (?<PLAYWRIGHT_TEST_BASE_URL>http:\/\/127\.0\.0\.1:\d+)/ },
+  timeout: 15000,
+};
+
 export default defineConfig({
   testDir: "./tests",
   testMatch: "site.spec.ts",
@@ -8,7 +14,7 @@ export default defineConfig({
   retries: 0,
   forbidOnly: true,
   reporter: "list",
-  use: { baseURL: "http://127.0.0.1:43971", trace: "retain-on-failure" },
+  use: { trace: "retain-on-failure" },
   projects: [
     {
       name: "desktop",
@@ -19,10 +25,5 @@ export default defineConfig({
     },
     { name: "mobile", use: { ...devices["iPhone 13"] } },
   ],
-  webServer: {
-    command: "node scripts/serve-export.mjs 43971",
-    port: 43971,
-    reuseExistingServer: false,
-    timeout: 15000,
-  },
+  webServer: exportServer,
 });

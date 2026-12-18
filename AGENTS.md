@@ -6,7 +6,7 @@ This is Christopher Hernandez’s personal site, built with Next.js App Router, 
 
 - On every change, use [maintain-site-docs](.github/skills/maintain-site-docs/SKILL.md) to review this guide and the [README](README.md). Change whichever would otherwise mislead the next contributor; neither needs a token edit.
 - Use Node 26 (`fnm use 26`, or `fnm exec --using=26 npm …`) and npm. Run `npm run typecheck` after edits. Before a PR, `npm ci` and `npm run check` must work in a clean checkout. `@site/tsc` supplies the stable TypeScript 7 `tsc` binary; Next and ESLint import the TypeScript 6 compatibility API. Do not name the CLI alias `@typescript/native`: the parser reserves that optional peer for the newer native API.
-- For a visitor-facing change, use [verify-site-interactions](.github/skills/verify-site-interactions/SKILL.md). Run `npm run test:e2e` **locally against a fresh build** on Chromium and mobile WebKit. CI runs unit and export checks, never Playwright, screenshots or deployments.
+- For a visitor-facing change, use [verify-site-interactions](.github/skills/verify-site-interactions/SKILL.md). Run `npm run check:browser` locally (fresh export, Chromium and mobile WebKit), or `npm run test:e2e` immediately after `npm run check`. CI runs unit and export checks, never Playwright, screenshots or deployments. Follow the [delivery checks](README.md#checks-and-delivery) before calling a change live.
 - Use `npm run screenshots` after changing a documented view; inspect the images before committing. No live accounts, private source material or machine-specific assets in these captures.
 
 ## Architecture
@@ -19,6 +19,7 @@ This is Christopher Hernandez’s personal site, built with Next.js App Router, 
 - Use [SignalWord and SplitLabel](components/SignalType.tsx) for opt-in labels, not article prose. Keep the correct text in normal flow and alternate readings in an `aria-hidden` layer. No global text rewriting, effect switch or simulated main-thread stalls. Keep the [Lodge filament](components/InkTrace.tsx) on its own divider.
 - Give each navigation destination its own hover and focus gesture. The page-wide interference in [SignalDrift](components/SignalDrift.tsx) uses the existing ambient timer and one narrow strip. Don’t install a viewport canvas, continuous noise loop, or page-wide filter.
 - Photos open as ordinary image links without JavaScript. Wrap related `.photo-open` links in `.role-media` or `[data-photo-gallery]` for the shared [lightbox](components/Lightbox.tsx). Check both arrows, Escape and focus return.
+- On [Work](app/work/page.tsx), keep the Own It gallery outside the text-only “Other engineering roles” disclosure. The [export test](tests/export.test.mjs) checks the markup even when the disclosure is closed.
 
 ## Writing for the site
 

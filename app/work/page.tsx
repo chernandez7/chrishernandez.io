@@ -235,29 +235,6 @@ export default function WorkPage() {
                     <li>Experience Redesign</li>
                   </ul>
                 </div>
-                <figure
-                  className="role-media app-screens"
-                  aria-label="The Authentic Company app"
-                >
-                  <Image
-                    unoptimized
-                    src="/media/authentic-requests.webp"
-                    width={512}
-                    height={447}
-                    loading="lazy"
-                    decoding="async"
-                    alt="Concert request screen showing an artist’s top city, song, and a Request Concert button."
-                  />
-                  <Image
-                    unoptimized
-                    src="/media/authentic-collection.webp"
-                    width={512}
-                    height={729}
-                    loading="lazy"
-                    decoding="async"
-                    alt="Song collection screen showing 7 Rings, a coin balance, and the Collect action."
-                  />
-                </figure>
               </div>
               <div className="record">
                 <ol className="role-rail" aria-label="Role at Tandlr">
@@ -274,20 +251,6 @@ export default function WorkPage() {
                     <li>Student Experience</li>
                   </ul>
                 </div>
-                <figure
-                  className="role-media app-screens"
-                  aria-label="Tandlr app"
-                >
-                  <Image
-                    unoptimized
-                    src="/media/tandlr-booking.webp"
-                    width={750}
-                    height={930}
-                    loading="lazy"
-                    decoding="async"
-                    alt="Tandlr tutor profile and booking form side by side, with meeting time, location, and session details."
-                  />
-                </figure>
               </div>
               <div className="record">
                 <ol className="role-rail" aria-label="Role at NGHT LLC">

@@ -25,7 +25,7 @@ const types = {
   ".json": "application/json",
 };
 
-createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD" }).end();
     return;
@@ -81,6 +81,7 @@ createServer(async (req, res) => {
     createReadStream(file)
       .on("error", (err) => res.destroy(err))
       .pipe(res);
-}).listen(port, "127.0.0.1", () =>
-  console.log(`Serving static export at http://127.0.0.1:${port}`),
+});
+server.listen(port, "127.0.0.1", () =>
+  console.log(`Serving static export at http://127.0.0.1:${server.address().port}`),
 );

@@ -53,6 +53,21 @@ test("read the newest article directly, navigate back, and search the archive", 
   expect(errors).toEqual([]);
 });
 
+test("other engineering roles expand as text records and collapse by keyboard", async ({ page }) => {
+  await page.goto("/work/");
+  const summary = page.locator("summary").filter({ hasText: /^Other engineering roles$/ });
+  const group = page.locator("details").filter({ has: summary });
+  const role = group.getByRole("heading", { name: "The Authentic Company" });
+  await expect(role).toBeHidden();
+  await summary.press("Enter");
+  await expect(role).toBeVisible();
+  await expect(group.getByRole("list", { name: "Tandlr skills" })).toBeVisible();
+  await expect(group.locator("img, picture, [role=img], .photo-open")).toHaveCount(0);
+  await summary.press("Enter");
+  await expect(role).toBeHidden();
+  await expect(summary).toBeFocused();
+});
+
 test("certifications disclose on demand; carousel returns focus to the selected photo", async ({
   page,
 }) => {

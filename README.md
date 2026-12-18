@@ -55,11 +55,13 @@ npm run test:e2e                      # local Chromium + mobile WebKit against o
 npm run screenshots                   # separate, deterministic documentation capture
 ```
 
-The browser suites start private loopback servers and refuse to reuse a running server. Stop `npm run preview` before running E2E. Pull requests against `master` run the [read-only CI workflow](.github/workflows/ci.yml); Playwright is intentionally local-only. CI does not deploy or release anything.
+The browser and screenshot suites each start a loopback server on an OS-assigned port; you can leave a preview open. Run `test:e2e` immediately after `check`, or use `npm run check:browser` to build and run the browser checks together. The [read-only CI workflow](.github/workflows/ci.yml) runs on pull requests to `master` and pushes to `master`; Playwright is local-only.
 
-To opt into the [pre-push browser check](.githooks/pre-push), run `git config --local core.hooksPath .githooks` in your own checkout. Build first: the hook tests the exported files, not a development server.
+To opt into the [pre-push browser check](.githooks/pre-push), run `git config --local core.hooksPath .githooks` in your own checkout. It runs `npm run check:browser`, so it never relies on yesterday’s export.
 
-[Netlify](netlify.toml) publishes `out/` from the production branch. The redesign review branch skips ordinary Git-triggered Netlify builds. Merging and domain cutover are separate operator decisions. There is no catch-all SPA rewrite: unknown paths must retain HTTP 404. The default canonical origin is `https://skate.dev`. Set `SITE_ORIGIN` at build time only when changing the primary HTTPS origin. Set `NEXT_PUBLIC_CF_BEACON_TOKEN` in the production build environment to opt into Cloudflare Web Analytics; local builds need neither value.
+[Netlify](netlify.toml) publishes `out/` on pushes to `master`; other branches skip Git-triggered builds. After an authorized production push or merge, check CI for that commit and open the changed route on [skate.dev](https://skate.dev/) to verify the change itself. For retired media, request its old URL and confirm HTTP 404. A green build or an HTTP 200 on Home alone does not confirm delivery.
+
+There is no catch-all SPA rewrite: unknown paths must retain HTTP 404. The default canonical origin is `https://skate.dev`. Set `SITE_ORIGIN` at build time only when changing the primary HTTPS origin. Set `NEXT_PUBLIC_CF_BEACON_TOKEN` in the production build environment to opt into Cloudflare Web Analytics; local builds need neither value.
 
 ## Source map
 

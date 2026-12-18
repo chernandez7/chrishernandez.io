@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { exportServer } from "./playwright.config";
 
 export default defineConfig({
   testDir: "./tests",
@@ -6,7 +7,6 @@ export default defineConfig({
   workers: 1,
   reporter: "list",
   use: {
-    baseURL: "http://127.0.0.1:43972",
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 2,
     locale: "en-US",
@@ -15,10 +15,5 @@ export default defineConfig({
     colorScheme: "dark",
     javaScriptEnabled: false,
   },
-  webServer: {
-    command: "node scripts/serve-export.mjs 43972",
-    port: 43972,
-    reuseExistingServer: false,
-    timeout: 15000,
-  },
+  webServer: exportServer,
 });

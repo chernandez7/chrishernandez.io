@@ -178,6 +178,22 @@ for (const path of pages) {
   });
 }
 
+test("Other engineering roles is a closed, text-only disclosure in the Work export", () => {
+  const summary = docs.get("/work/").nodes.find((n) =>
+    n.tagName === "summary" &&
+    elements(n).map((child) => child.value ?? "").join("").trim() === "Other engineering roles"
+  );
+  assert.ok(summary, "Missing Other engineering roles summary");
+  const group = summary.parentNode;
+  assert.equal(group.tagName, "details");
+  assert.equal(attr(group, "open"), undefined);
+  const media = elements(group).filter((n) =>
+    ["img", "picture", "svg", "canvas", "video", "figure", "iframe", "object", "embed"].includes(n.tagName) ||
+    attr(n, "role") === "img" || attr(n, "href")?.startsWith("/media/")
+  );
+  assert.deepEqual(media.map((n) => attr(n, "src") ?? attr(n, "href") ?? n.tagName), []);
+});
+
 test("sitemap, robots, feed and exported articles agree on the public edition", async () => {
   const [sitemap, robots, feed, files] = await Promise.all([
     readFile("out/sitemap.xml", "utf8"),
